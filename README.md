@@ -1,2 +1,0 @@
-# Education
-Never give up.

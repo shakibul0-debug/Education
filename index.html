@@ -1,0 +1,584 @@
+# Education
+Never give up.
+```react
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  LayoutDashboard,
+  BookOpen,
+  ListTodo,
+  PlusCircle,
+  CheckCircle2,
+  RotateCcw,
+  Clock,
+  Sparkles,
+  Plus,
+  Search,
+  Trash2,
+  Award,
+  Flame,
+  Target,
+  Layers,
+  Brain,
+  AlertCircle,
+  Check,
+  X,
+  BarChart3,
+  Zap,
+  RefreshCw,
+  GraduationCap,
+  Minus,
+  SlidersHorizontal,
+  Code2,
+  CalendarClock,
+  FolderPlus,
+  FilePlus2,
+  CheckSquare,
+  ArrowRight,
+  Compass,
+  Play
+} from 'lucide-react';
+
+/**
+ * ============================================================================
+ * STUDYPULSE PRO — পড়াশোনা, রিভিশন ও টাস্ক অ্যানালিটিক্স ড্যাশবোর্ড
+ * Strict No-Scroll Single-Viewport Multi-Page Architecture
+ * Developer: Shakibul
+ * ============================================================================
+ */
+
+const SUBJECTS_STORAGE_KEY = 'studypulse_pro_subjects_shakibul_v2';
+const TASKS_STORAGE_KEY = 'studypulse_pro_tasks_shakibul_v2';
+
+// প্রতিটি বিষয়ের জন্য কাস্টম নিয়ন থিম প্যালেট
+const SUBJECT_THEMES = {
+  cyan: {
+    name: 'সায়ান (Cyan)',
+    dot: 'bg-cyan-400',
+    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+    bar: 'from-cyan-400 to-blue-500',
+    borderHover: 'hover:border-cyan-400/40'
+  },
+  indigo: {
+    name: 'ইন্ডিগো (Indigo)',
+    dot: 'bg-indigo-400',
+    badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+    bar: 'from-indigo-400 to-violet-500',
+    borderHover: 'hover:border-indigo-400/40'
+  },
+  emerald: {
+    name: 'এমেরাল্ড (Emerald)',
+    dot: 'bg-emerald-400',
+    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    bar: 'from-emerald-400 to-teal-500',
+    borderHover: 'hover:border-emerald-400/40'
+  },
+  violet: {
+    name: 'ভায়োলেট (Violet)',
+    dot: 'bg-violet-400',
+    badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+    bar: 'from-violet-400 to-fuchsia-500',
+    borderHover: 'hover:border-violet-400/40'
+  },
+  amber: {
+    name: 'অ্যাম্বার (Amber)',
+    dot: 'bg-amber-400',
+    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    bar: 'from-amber-400 to-orange-500',
+    borderHover: 'hover:border-amber-400/40'
+  },
+  rose: {
+    name: 'রোজ (Rose)',
+    dot: 'bg-rose-400',
+    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    bar: 'from-rose-400 to-pink-500',
+    borderHover: 'hover:border-rose-400/40'
+  }
+};
+
+// অধ্যায়ের কঠিনতার স্তর
+const DIFFICULTY_LEVELS = {
+  easy: {
+    label: 'সহজ',
+    color: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25 hover:bg-emerald-500/20'
+  },
+  medium: {
+    label: 'মাঝারি',
+    color: 'text-amber-300 bg-amber-500/10 border-amber-500/25 hover:bg-amber-500/20'
+  },
+  hard: {
+    label: 'কঠিন',
+    color: 'text-rose-300 bg-rose-500/10 border-rose-500/25 hover:bg-rose-500/20'
+  }
+};
+
+// টাস্ক প্রায়োরিটি স্টাইল
+const TASK_PRIORITIES = {
+  urgent: {
+    label: 'জরুরি',
+    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+  },
+  medium: {
+    label: 'মাঝারি',
+    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+  },
+  normal: {
+    label: 'সাধারণ',
+    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
+  }
+};
+
+// টাস্ক ক্যাটাগরি সমূহ
+const TASK_CATEGORIES = ['পড়া', 'রিভিশন', 'অনুশীলন', 'নোট'];
+
+// প্রি-লোডেড বাংলাদেশি HSC / বিশ্ববিদ্যালয় পর্যায়ের ৫টি বিষয়
+const INITIAL_DEMO_SUBJECTS = [
+  {
+    id: 'sub-physics',
+    name: 'পদার্থবিজ্ঞান (Physics)',
+    code: 'PHY-101',
+    theme: 'cyan',
+    chapters: [
+      { id: 'phy-1', title: 'ভৌত জগৎ ও পরিমাপ', completed: true, revisions: 3, difficulty: 'easy' },
+      { id: 'phy-2', title: 'ভেক্টর (Vectors)', completed: true, revisions: 2, difficulty: 'medium' },
+      { id: 'phy-3', title: 'গতিবিদ্যা (Dynamics)', completed: true, revisions: 0, difficulty: 'hard' },
+      { id: 'phy-4', title: 'নিউটনিয়ান বলবিদ্যা', completed: true, revisions: 1, difficulty: 'hard' },
+      { id: 'phy-5', title: 'কাজ, শক্তি ও ক্ষমতা', completed: false, revisions: 0, difficulty: 'medium' },
+      { id: 'phy-6', title: 'মহাকর্ষ ও অভিকর্ষ', completed: false, revisions: 0, difficulty: 'medium' }
+    ]
+  },
+  {
+    id: 'sub-math',
+    name: 'উচ্চতর গণিত (Higher Math)',
+    code: 'MAT-201',
+    theme: 'indigo',
+    chapters: [
+      { id: 'mat-1', title: 'ম্যাট্রিক্স ও নির্ণায়ক', completed: true, revisions: 3, difficulty: 'easy' },
+      { id: 'mat-2', title: 'সরলরেখা (Straight Lines)', completed: true, revisions: 2, difficulty: 'medium' },
+      { id: 'mat-3', title: 'বৃত্ত (Circle)', completed: true, revisions: 0, difficulty: 'medium' },
+      { id: 'mat-4', title: 'ত্রিকোণমিতিক অনুপাত', completed: false, revisions: 0, difficulty: 'hard' },
+      { id: 'mat-5', title: 'অন্তরীকরণ (Differentiation)', completed: false, revisions: 0, difficulty: 'hard' },
+      { id: 'mat-6', title: 'যোগজীকরণ (Integration)', completed: false, revisions: 0, difficulty: 'hard' }
+    ]
+  },
+  {
+    id: 'sub-chem',
+    name: 'রসায়ন (Chemistry)',
+    code: 'CHM-105',
+    theme: 'emerald',
+    chapters: [
+      { id: 'chm-1', title: 'গুণগত রসায়ন', completed: true, revisions: 2, difficulty: 'medium' },
+      { id: 'chm-2', title: 'মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন', completed: true, revisions: 1, difficulty: 'medium' },
+      { id: 'chm-3', title: 'রাসায়নিক পরিবর্তন', completed: true, revisions: 0, difficulty: 'hard' },
+      { id: 'chm-4', title: 'কর্মমুখী রসায়ন', completed: false, revisions: 0, difficulty: 'easy' },
+      { id: 'chm-5', title: 'পরিবেশ রসায়ন', completed: false, revisions: 0, difficulty: 'easy' }
+    ]
+  },
+  {
+    id: 'sub-ict',
+    name: 'তথ্য ও যোগাযোগ প্রযুক্তি (ICT)',
+    code: 'ICT-301',
+    theme: 'violet',
+    chapters: [
+      { id: 'ict-1', title: 'বিশ্ব ও বাংলাদেশ প্রেক্ষিত', completed: true, revisions: 3, difficulty: 'easy' },
+      { id: 'ict-2', title: 'কমিউনিকেশন সিস্টেমস ও নেটওয়ার্কিং', completed: true, revisions: 2, difficulty: 'medium' },
+      { id: 'ict-3', title: 'সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস', completed: true, revisions: 1, difficulty: 'hard' },
+      { id: 'ict-4', title: 'ওয়েব ডিজাইন পরিচিতি এবং HTML', completed: true, revisions: 0, difficulty: 'easy' },
+      { id: 'ict-5', title: 'প্রোগ্রামিং ভাষা (C Programming)', completed: false, revisions: 0, difficulty: 'hard' }
+    ]
+  },
+  {
+    id: 'sub-eng',
+    name: 'ইংরেজি (English)',
+    code: 'ENG-102',
+    theme: 'amber',
+    chapters: [
+      { id: 'eng-1', title: 'Right Form of Verbs & Tense', completed: true, revisions: 2, difficulty: 'easy' },
+      { id: 'eng-2', title: 'Preposition & Phrase Idioms', completed: true, revisions: 0, difficulty: 'medium' },
+      { id: 'eng-3', title: 'Narration & Transformation', completed: false, revisions: 0, difficulty: 'medium' },
+      { id: 'eng-4', title: 'Modifiers & Connectors', completed: false, revisions: 0, difficulty: 'hard' }
+    ]
+  }
+];
+
+// প্রি-লোডেড স্যাম্পল স্টাডি টাস্কসমূহ
+const INITIAL_DEMO_TASKS = [
+  {
+    id: 'task-1',
+    title: 'গতিবিদ্যা (Dynamics) অধ্যায়ের সৃজনশীল প্রশ্ন রিভিশন',
+    subjectId: 'sub-physics',
+    category: 'রিভিশন',
+    priority: 'urgent',
+    deadline: 'আজ রাত ০৯:৩০',
+    completed: false
+  },
+  {
+    id: 'task-2',
+    title: 'বৃত্ত (Circle) অধ্যায়ের বোর্ড MCQ অনুশীলন (৫০টি)',
+    subjectId: 'sub-math',
+    category: 'অনুশীলন',
+    priority: 'urgent',
+    deadline: 'আজ রাত ১১:০০',
+    completed: false
+  },
+  {
+    id: 'task-3',
+    title: 'রাসায়নিক পরিবর্তন অধ্যায়ের সংক্ষিপ্ত সূত্র নোট তৈরি',
+    subjectId: 'sub-chem',
+    category: 'নোট',
+    priority: 'medium',
+    deadline: 'আগামীকাল বিকাল ০৫:০০',
+    completed: false
+  },
+  {
+    id: 'task-4',
+    title: 'HTML টেবিল ও ফর্ম ট্যাগ প্র্যাকটিস ও রিভিশন',
+    subjectId: 'sub-ict',
+    category: 'রিভিশন',
+    priority: 'normal',
+    deadline: 'আগামীকাল রাত ০৮:০০',
+    completed: true
+  },
+  {
+    id: 'task-5',
+    title: 'কাজ, শক্তি ও ক্ষমতা অধ্যায়ের মূল থিওরি পড়া শুরু করা',
+    subjectId: 'sub-physics',
+    category: 'পড়া',
+    priority: 'medium',
+    deadline: 'এই সপ্তাহে',
+    completed: false
+  }
+];
+
+/**
+ * অ্যানিমেটেড SVG রেডিয়াল প্রোগ্রেস রিং কম্পোনেন্ট (KPI কার্ডের জন্য)
+ */
+function AnimatedRadialRing({
+  percentage = 0,
+  size = 68,
+  strokeWidth = 6,
+  gradientId,
+  colorStart,
+  colorEnd,
+  label
+}) {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.max(0, Math.min(100, percentage));
+  const strokeDashoffset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90 transform overflow-visible">
+        <defs>
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={colorStart} />
+            <stop offset="100%" stopColor={colorEnd} />
+          </linearGradient>
+        </defs>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="transparent"
+          stroke="rgba(255,255,255,0.07)"
+          strokeWidth={strokeWidth}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="transparent"
+          stroke={`url(#${gradientId})`}
+          strokeWidth={strokeWidth}
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
+          strokeLinecap="round"
+          style={{
+            transition: 'stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
+            filter: `drop-shadow(0 0 6px ${colorStart}66)`
+          }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-xs sm:text-sm font-bold text-white tabular-nums tracking-tight">
+          {label !== undefined ? label : `${Math.round(clamped)}%`}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * ইন্টারঅ্যাক্টিভ সিলেবাস সম্পন্ন বিশ্লেষণ ডোনাট চার্ট (Custom SVG Donut Chart)
+ */
+function SyllabusCompletionDonut({
+  completedRevisedCount,
+  completedUnrevisedCount,
+  remainingCount,
+  totalCount
+}) {
+  const [hoveredSegment, setHoveredSegment] = useState(null);
+
+  const size = 195;
+  const strokeWidth = 20;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+
+  const safeTotal = totalCount > 0 ? totalCount : 1;
+  const revisedPct = totalCount > 0 ? (completedRevisedCount / safeTotal) * 100 : 0;
+  const unrevisedPct = totalCount > 0 ? (completedUnrevisedCount / safeTotal) * 100 : 0;
+  const remainingPct = totalCount > 0 ? (remainingCount / safeTotal) * 100 : 0;
+
+  const revisedLen = (revisedPct / 100) * circumference;
+  const unrevisedLen = (unrevisedPct / 100) * circumference;
+  const remainingLen = (remainingPct / 100) * circumference;
+
+  const segments = [
+    {
+      id: 'revised',
+      label: 'সম্পন্ন (রিভিশনসহ)',
+      shortLabel: 'রিভিশনসহ সম্পন্ন',
+      count: completedRevisedCount,
+      pct: Math.round(revisedPct),
+      color: '#10b981',
+      glow: 'rgba(16, 185, 129, 0.55)',
+      length: revisedLen,
+      offset: 0,
+      badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      dot: 'bg-emerald-400'
+    },
+    {
+      id: 'unrevised',
+      label: 'সম্পন্ন (রিভিশন বাকি)',
+      shortLabel: 'সম্পন্ন (০x রিভিশন)',
+      count: completedUnrevisedCount,
+      pct: Math.round(unrevisedPct),
+      color: '#6366f1',
+      glow: 'rgba(99, 102, 241, 0.55)',
+      length: unrevisedLen,
+      offset: -revisedLen,
+      badgeBg: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+      dot: 'bg-indigo-400'
+    },
+    {
+      id: 'remaining',
+      label: 'বাকি আছে (অপঠিত)',
+      shortLabel: 'বাকি আছে',
+      count: remainingCount,
+      pct: Math.round(remainingPct),
+      color: '#334155',
+      glow: 'rgba(244, 63, 94, 0.4)',
+      length: remainingLen,
+      offset: -(revisedLen + unrevisedLen),
+      badgeBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+      dot: 'bg-rose-400'
+    }
+  ];
+
+  const activeData = segments.find((s) => s.id === hoveredSegment);
+  const totalCompleted = completedRevisedCount + completedUnrevisedCount;
+  const overallCompletedPct = totalCount > 0 ? Math.round((totalCompleted / totalCount) * 100) : 0;
+
+  return (
+    <div className="flex flex-col xl:flex-row items-center justify-between gap-4 h-full min-h-0">
+      {/* SVG ডোনাট চার্ট */}
+      <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
+        <div className="absolute inset-5 rounded-full bg-gradient-to-tr from-emerald-500/15 via-indigo-500/15 to-cyan-500/15 blur-xl pointer-events-none" />
+
+        <svg width={size} height={size} className="-rotate-90 transform overflow-visible">
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="transparent"
+            stroke="rgba(255,255,255,0.05)"
+            strokeWidth={strokeWidth}
+          />
+          {totalCount > 0 &&
+            segments.map((seg) => {
+              if (seg.length <= 0) return null;
+              const isHovered = hoveredSegment === seg.id;
+              return (
+                <circle
+                  key={seg.id}
+                  cx={size / 2}
+                  cy={size / 2}
+                  r={radius}
+                  fill="transparent"
+                  stroke={seg.color}
+                  strokeWidth={isHovered ? strokeWidth + 4 : strokeWidth}
+                  strokeDasharray={`${Math.max(0, seg.length - 3)} ${circumference}`}
+                  strokeDashoffset={seg.offset}
+                  strokeLinecap="round"
+                  className="cursor-pointer transition-all duration-300"
+                  style={{
+                    filter: isHovered ? `drop-shadow(0 0 12px ${seg.glow})` : 'none'
+                  }}
+                  onMouseEnter={() => setHoveredSegment(seg.id)}
+                  onMouseLeave={() => setHoveredSegment(null)}
+                />
+              );
+            })}
+        </svg>
+
+        {/* সেন্টার ডাইনামিক রিডআউট */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5 pointer-events-none">
+          <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+            {activeData ? activeData.shortLabel : 'মোট সম্পন্ন'}
+          </span>
+          <span className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums mt-0.5">
+            {activeData ? `${activeData.pct}%` : `${overallCompletedPct}%`}
+          </span>
+          <span className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
+            {activeData ? `${activeData.count} টি অধ্যায়` : `${totalCompleted} / ${totalCount} অধ্যায়`}
+          </span>
+        </div>
+      </div>
+
+      {/* ইন্টারঅ্যাক্টিভ লিজেন্ড কার্ডস */}
+      <div className="flex-1 w-full space-y-2">
+        {segments.map((seg) => {
+          const isHovered = hoveredSegment === seg.id;
+          return (
+            <div
+              key={seg.id}
+              onMouseEnter={() => setHoveredSegment(seg.id)}
+              onMouseLeave={() => setHoveredSegment(null)}
+              className={`px-3 py-2.5 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-between ${
+                isHovered
+                  ? 'bg-white/[0.08] border-white/25 scale-[1.01]'
+                  : 'bg-white/[0.03] border-white/[0.07] hover:bg-white/[0.06]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${seg.dot}`} />
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-[13px] font-semibold text-slate-200 truncate">
+                    {seg.label}
+                  </p>
+                  <p className="text-[11px] text-slate-400 tabular-nums">{seg.count} টি অধ্যায়</p>
+                </div>
+              </div>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-lg border tabular-nums shrink-0 ${seg.badgeBg}`}>
+                {seg.pct}%
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * এডুকেশনাল অ্যানিমেটেড ইন্ট্রো স্প্ল্যাশ স্ক্রিন
+ * অ্যাপ ওপেন হতেই প্রদর্শিত হবে:
+ * 1. MD SHAKIBUL HASAN SIAM
+ * 2. BAF SHAHEEN COLLEGE BOGURA
+ * 3. ARCHIMEDES
+ */
+function EducationalIntroSplash({ onComplete }) {
+  const [progress, setProgress] = useState(0);
+  const [isExiting, setIsExiting] = useState(false);
+
+  // প্রায় ৩.৮ সেকেন্ডে স্বয়ংক্রিয়ভাবে লোডিং সম্পন্ন হয়ে ড্যাশবোর্ডে প্রবেশ করবে
+  useEffect(() => {
+    const totalDuration = 3500;
+    const intervalMs = 35;
+    const step = (100 * intervalMs) / totalDuration;
+
+    const timer = setInterval(() => {
+      setProgress((prev) => {
+        const next = prev + step;
+        if (next >= 100) {
+          clearInterval(timer);
+          return 100;
+        }
+        return next;
+      });
+    }, intervalMs);
+
+    const exitTimer = setTimeout(() => {
+      setIsExiting(true);
+    }, 3550);
+
+    const completeTimer = setTimeout(() => {
+      onComplete();
+    }, 3900);
+
+    return () => {
+      clearInterval(timer);
+      clearTimeout(exitTimer);
+      clearTimeout(completeTimer);
+    };
+  }, [onComplete]);
+
+  // এক ক্লিকে সাথে সাথে ড্যাশবোর্ডে প্রবেশের হ্যান্ডলার
+  const handleEnterNow = () => {
+    if (isExiting) return;
+    setProgress(100);
+    setIsExiting(true);
+    setTimeout(() => {
+      onComplete();
+    }, 240);
+  };
+
+  // ব্যাকগ্রাউন্ডে ভাসমান গাণিতিক ও বৈজ্ঞানিক প্রতীকসমূহ
+  const floatingSymbols = [
+    { char: 'π', top: '12%', left: '10%', size: 'text-3xl sm:text-5xl', delay: '0s', color: 'text-cyan-400/25' },
+    { char: '∑', top: '18%', right: '12%', size: 'text-3xl sm:text-5xl', delay: '0.6s', color: 'text-indigo-400/25' },
+    { char: '∫', bottom: '18%', left: '13%', size: 'text-3xl sm:text-5xl', delay: '1.1s', color: 'text-emerald-400/25' },
+    { char: 'Δ', bottom: '15%', right: '14%', size: 'text-3xl sm:text-5xl', delay: '0.4s', color: 'text-amber-400/25' },
+    { char: 'θ', top: '46%', left: '6%', size: 'text-2xl sm:text-4xl', delay: '1.4s', color: 'text-violet-400/20' },
+    { char: 'Ω', top: '44%', right: '7%', size: 'text-2xl sm:text-4xl', delay: '0.9s', color: 'text-cyan-300/20' },
+    { char: '∞', top: '28%', left: '24%', size: 'text-xl sm:text-3xl', delay: '1.7s', color: 'text-indigo-300/20' },
+    { char: '√', bottom: '28%', right: '24%', size: 'text-xl sm:text-3xl', delay: '0.2s', color: 'text-emerald-300/20' }
+  ];
+
+  return (
+    <div
+      className={`h-screen w-screen overflow-hidden flex items-center justify-center bg-[#050914] text-slate-100 relative select-none transition-all duration-300 ${
+        isExiting ? 'opacity-0 scale-[1.03]' : 'opacity-100 scale-100'
+      }`}
+    >
+      {/* কাস্টম ইন্ট্রো অ্যানিমেশন কীফ্রেমসমূহ */}
+      <style>{`
+        @keyframes introSlideUp {
+          0% {
+            opacity: 0;
+            transform: translateY(22px) scale(0.97);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        @keyframes introFloatSymbol {
+          0%, 100% {
+            transform: translateY(0px) rotate(0deg);
+          }
+          50% {
+            transform: translateY(-14px) rotate(6deg);
+          }
+        }
+        @keyframes introPulseGlow {
+          0%, 100% {
+            opacity: 0.45;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.85;
+            transform: scale(1.06);
+          }
+        }
+        .animate-intro-1 {
+          animation: introSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+        }
+        .animate-intro-2 {
+          animation: introSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+        }
+        .animate-intro-3 {
+          animation: introSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+        }
+        .animate-intro-4 {
+          animation: introSlideUp 0.75s cubic-bezier(0.16
